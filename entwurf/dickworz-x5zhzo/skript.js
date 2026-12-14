@@ -1,5 +1,15 @@
 // Entwurf Dickworz: Menü am Handy, Einblenden, Sticker drehen sich beim Scrollen, die Rübe schwebt.
 (() => {
+  // Beim Neuladen oben anfangen: Safari springt sonst an die zuletzt gesehene Stelle oder zum #kontakt der Adresse.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const art = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  if (art && art.type === "reload") {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    const nachOben = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    nachOben();
+    addEventListener("load", nachOben, { once: true });
+  }
+
   const burger = document.querySelector(".kopf .burger");
   const menue = document.getElementById("menue");
 
