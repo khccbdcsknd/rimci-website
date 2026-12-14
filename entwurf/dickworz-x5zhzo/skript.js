@@ -1,14 +1,37 @@
 // Entwurf Dickworz: Menü am Handy, Einblenden, Sticker drehen sich beim Scrollen, die Rübe schwebt.
 (() => {
-  // Beim Neuladen oben anfangen: Safari springt sonst an die zuletzt gesehene Stelle oder zum #kontakt der Adresse.
+  // Die Seite beginnt oben. Sprungmarken wie #kontakt bleiben nicht in der Adresse stehen, sonst landet man beim
+  // nächsten Öffnen, Neuladen oder Wiederherstellen des Tabs wieder ganz unten.
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  const art = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
-  if (art && art.type === "reload") {
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-    const nachOben = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  const art = performance.getEntriesByType ? (performance.getEntriesByType("navigation")[0] || {}).type : "";
+  const sauber = () => history.replaceState(history.state, "", location.pathname + location.search);
+  const nachOben = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  let vonHier = false;
+  try {
+    vonHier = new URL(document.referrer).origin === location.origin;
+  } catch (e) {}
+  if (location.hash && art === "navigate" && vonHier) {
+    // Link von einer anderen Unterseite, etwa Speisekarte zu Reservieren: Sprung behalten, nur die Adresse säubern
+    addEventListener("load", sauber, { once: true });
+  } else if (location.hash || art === "reload") {
+    if (location.hash) sauber();
     nachOben();
     addEventListener("load", nachOben, { once: true });
   }
+
+  // Sprünge innerhalb der Seite: hinscrollen, ohne die Adresse zu ändern
+  const ohneIndex = (pfad) => pfad.replace(/index\.html$/, "");
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href*="#"]');
+    if (!link || link.origin !== location.origin || ohneIndex(link.pathname) !== ohneIndex(location.pathname)) return;
+    const ziel = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (!ziel) return;
+    e.preventDefault();
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ziel.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
+    if (!ziel.hasAttribute("tabindex")) ziel.setAttribute("tabindex", "-1");
+    ziel.focus({ preventScroll: true });
+  });
 
   const burger = document.querySelector(".kopf .burger");
   const menue = document.getElementById("menue");

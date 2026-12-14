@@ -129,6 +129,12 @@ a {
   scroll-margin-top: 5rem;
 }
 
+/* Sprungziele bekommen per Skript den Fokus, ohne Rahmen */
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 .sprung {
   position: absolute;
   top: -4rem;
