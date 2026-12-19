@@ -18,7 +18,7 @@
   var submitLabel = submit ? submit.querySelector("[data-label]") : null;
   var idleLabel = submitLabel ? submitLabel.textContent : "";
   var endpoint = (form.getAttribute("data-endpoint") || "").trim();
-  var MAIL = "nikorimacbusiness@gmail.com";
+  var MAIL = "niko@rimci.de";
 
   var missing = {
     firma: "Bitte nennen Sie Ihren Betrieb.",
