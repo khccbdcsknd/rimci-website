@@ -120,9 +120,27 @@
     });
   }
 
+  // Vorstellungsvideo: eigener Startknopf, die Steuerung des Browsers erst nach dem Start; ohne Skript bleibt sie sichtbar
+  function initVideo() {
+    document.querySelectorAll("[data-video]").forEach(function (video) {
+      var button = video.parentElement.querySelector(".who__play");
+      if (!button) return;
+      video.controls = false;
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        video.controls = true;
+        button.hidden = true;
+        var start = video.play();
+        if (start && start.catch) start.catch(function () {});
+        video.focus();
+      });
+    });
+  }
+
   initMenu();
   initHead();
   initDock();
   initReveal();
   initRails();
+  initVideo();
 })();
